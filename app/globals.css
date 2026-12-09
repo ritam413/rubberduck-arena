@@ -5,30 +5,34 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --bg-base: #f8f7f2;
-  --bg-surface: #edeae4;
+  --bg-base: #eaf4ff;
+  --bg-surface: #fff2a7;
   --bg-elevated: #ffffff;
-  --bg-subtle: #f3e8ff;
-  --border-default: #d8d6ce;
-  --border-subtle: #dab2ff;
-  --text-primary: #1d1d1c;
-  --text-secondary: #43423e;
-  --text-muted: #7a7974;
-  --text-faint: #99978f;
-  --accent-primary: #b26bf5;
-  --accent-deep: #8200db;
-  --twilight-ink: #190922;
-  --state-error: #ee5968;
+  --bg-subtle: #bedeff;
+  --border-default: #8cc2ff;
+  --border-subtle: #ffa500;
+  --text-primary: #3d0014;
+  --text-secondary: #6b0024;
+  --text-muted: #930031;
+  --text-faint: #b83b64;
+  --accent-primary: #ffa500;
+  --accent-deep: #930031;
+  --twilight-ink: #930031;
+  --state-error: #930031;
   --state-success: #00a63e;
   --state-success-bg: #dcfce7;
-  --state-warning: #eb6928;
-  --tangerine: #ff9147;
-  --aqua-teal: #4ad5e8;
-  --deep-teal: #2c91af;
+  --state-warning: #ffa500;
+  --tangerine: #ffa500;
+  --aqua-teal: #bedeff;
+  --deep-teal: #2563eb;
   --mint-green: #58df8c;
 
-  --shadow-paper: 0 0 0 1px #d8d6ce, 0 2px 6px rgba(29, 29, 28, 0.04),
-    0 10px 24px -8px rgba(29, 29, 28, 0.06);
+  --shadow-paper: 0 0 0 1px #bedeff, 0 2px 6px rgba(147, 0, 49, 0.06),
+    0 10px 24px -8px rgba(147, 0, 49, 0.08);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
   /* shadcn/ui light editorial token mappings */
   --background: var(--bg-base);
@@ -37,14 +41,14 @@
   --card-foreground: var(--text-primary);
   --popover: var(--bg-elevated);
   --popover-foreground: var(--text-primary);
-  --primary: var(--twilight-ink);
-  --primary-foreground: #ffffff;
+  --primary: #930031;
+  --primary-foreground: #fff2a7;
   --secondary: var(--bg-surface);
   --secondary-foreground: var(--text-primary);
   --muted: var(--bg-surface);
   --muted-foreground: var(--text-muted);
   --accent: var(--bg-subtle);
-  --accent-foreground: var(--accent-deep);
+  --accent-foreground: #930031;
   --destructive: var(--state-error);
   --border: var(--border-default);
   --input: var(--border-default);
@@ -53,34 +57,30 @@
 }
 
 .dark {
-  --bg-base: #0d0b10;
-  --bg-surface: #1d1924;
-  --bg-elevated: #141118;
-  --bg-subtle: #251a36;
-  --border-default: #2e283a;
-  --border-subtle: #6b46a3;
-  --text-primary: #f5f2eb;
-  --text-secondary: #d0cabf;
-  --text-muted: #989187;
-  --text-faint: #67615a;
-  --accent-primary: #c084fc;
-  --accent-deep: #d8b4fe;
-  --twilight-ink: #f5f2eb;
-  --state-error: #ff6b78;
+  --bg-base: #070103;
+  --bg-surface: #1c040c;
+  --bg-elevated: #140208;
+  --bg-subtle: rgba(190, 222, 255, 0.16);
+  --border-default: #5e001f;
+  --border-subtle: #930031;
+  --text-primary: #fff2a7;
+  --text-secondary: #bedeff;
+  --text-muted: #ffbe4d;
+  --text-faint: #c45c7d;
+  --accent-primary: #ffa500;
+  --accent-deep: #bedeff;
+  --twilight-ink: #fff2a7;
+  --state-error: #ff5c7c;
   --state-success: #34d399;
   --state-success-bg: rgba(52, 211, 153, 0.14);
-  --state-warning: #fb923c;
-  --tangerine: #ff9147;
-  --aqua-teal: #4ad5e8;
-  --deep-teal: #4ad5e8;
+  --state-warning: #ffa500;
+  --tangerine: #ffa500;
+  --aqua-teal: #bedeff;
+  --deep-teal: #bedeff;
   --mint-green: #58df8c;
 
-  --shadow-paper: 0 0 0 1px #2e283a, 0 4px 12px rgba(0, 0, 0, 0.35),
-    0 12px 28px -8px rgba(0, 0, 0, 0.55);
-
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --shadow-paper: 0 0 0 1px #3d1726, 0 4px 12px rgba(0, 0, 0, 0.4),
+    0 12px 28px -8px rgba(0, 0, 0, 0.6);
 
   --background: var(--bg-base);
   --foreground: var(--text-primary);
@@ -88,8 +88,8 @@
   --card-foreground: var(--text-primary);
   --popover: var(--bg-elevated);
   --popover-foreground: var(--text-primary);
-  --primary: #c084fc;
-  --primary-foreground: #120b18;
+  --primary: #ffa500;
+  --primary-foreground: #12060b;
   --secondary: var(--bg-surface);
   --secondary-foreground: var(--text-primary);
   --muted: var(--bg-surface);
