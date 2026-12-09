@@ -2,76 +2,64 @@
 
 ## Theme
 
-Dark only. No light mode. The visual language is a dark technical workspace — near-black backgrounds, layered surfaces, and vivid accent colors for interactive elements and persona differentiation.
+Warm editorial paper-on-paper light workspace with deep Twilight Indigo and Electric Violet accents. All colors are defined as CSS custom properties in `globals.css` and mapped to Tailwind tokens via `@theme inline`. Components must use semantic tokens — no hardcoded hex values.
 
-All colors are defined as CSS custom properties in `globals.css` and mapped to Tailwind tokens via `@theme inline`. Components must use these tokens — no hardcoded hex values or raw Tailwind color classes like `zinc-*`.
-
-| Role             | CSS Variable           | Hex / Value               |
-| ---------------- | ---------------------- | ------------------------- |
-| Page background  | `--bg-base`            | `#080809`                 |
-| Surface          | `--bg-surface`         | `#111114`                 |
-| Elevated surface | `--bg-elevated`        | `#18181c`                 |
-| Subtle surface   | `--bg-subtle`          | `#1e1e23`                 |
-| Default border   | `--border-default`     | `#2a2a30`                 |
-| Subtle border    | `--border-subtle`      | `#3a3a42`                 |
-| Primary text     | `--text-primary`       | `#f0f0f4`                 |
-| Secondary text   | `--text-secondary`     | `#c0c0cc`                 |
-| Muted text       | `--text-muted`         | `#808090`                 |
-| Faint text       | `--text-faint`         | `#505060`                 |
-| Brand accent     | `--accent-primary`     | `#00c8d4` (cyan)          |
-| Brand dim        | `--accent-primary-dim` | `rgba(0, 200, 212, 0.12)` |
-| AI accent        | `--accent-ai`          | `#6457f9` (indigo-purple) |
-| AI text          | `--accent-ai-text`     | `#8b82ff`                 |
-| Error / Confused | `--state-error`        | `#ff4d4f`                 |
-| Success / Solid  | `--state-success`      | `#34d399`                 |
-| Warning / Shaky  | `--state-warning`      | `#fbbf24`                 |
+| Role              | CSS Variable       | Hex / Value |
+| ----------------- | ------------------ | ----------- |
+| Page canvas       | `--bg-base`        | `#f8f7f2` (Parchment Cream) |
+| Secondary card    | `--bg-surface`     | `#edeae4` (Linen Beige) |
+| Elevated surface  | `--bg-elevated`    | `#ffffff` (Paper White) |
+| Subtle wash       | `--bg-subtle`      | `#f3e8ff` (Lilac Mist) |
+| Default border    | `--border-default` | `#d8d6ce` (Sand Gray) |
+| Subtle border     | `--border-subtle`  | `#dab2ff` (Pale Violet) |
+| Primary text      | `--text-primary`   | `#1d1d1c` (Ink Black) |
+| Secondary text    | `--text-secondary` | `#43423e` (Charcoal Stone) |
+| Muted text        | `--text-muted`     | `#7a7974` (Slate Warm) |
+| Faint text        | `--text-faint`     | `#99978f` (Ash Gray) |
+| Brand accent      | `--accent-primary` | `#b26bf5` (Electric Violet) |
+| Brand deep        | `--accent-deep`    | `#8200db` (Deep Violet) |
+| Hero / Dark ink   | `--twilight-ink`   | `#190922` (Twilight Indigo) |
+| Error / Confused  | `--state-error`    | `#ee5968` (Coral Red) |
+| Success / Solid   | `--state-success`  | `#00a63e` (Forest Green) |
+| Success wash      | `--state-success-bg` | `#dcfce7` (Mint Wash) |
+| Warning / Shaky   | `--state-warning`  | `#eb6928` (Burnt Orange) |
 
 ### Persona Accent Tokens
 
-| Persona                    | Role / Focus                     | Accent Token       |
-| -------------------------- | -------------------------------- | ------------------ |
-| Literal 10-Year-Old        | Jargon & intuition check         | `--state-warning`  |
-| Skeptical Senior Engineer  | Scale, tradeoffs & failure modes | `--accent-primary` |
-| Pedantic Edge-Case Hunter  | Boundary cases & contradictions  | `--accent-ai-text` |
+| Persona                    | Role / Focus                     | Accent Palette |
+| -------------------------- | -------------------------------- | -------------- |
+| Literal 10-Year-Old        | Jargon & intuition check         | Tangerine / Burnt Orange (`#ff9147` / `#eb6928`) |
+| Skeptical Senior Engineer  | Scale, tradeoffs & failure modes | Aqua Teal / Deep Teal (`#4ad5e8` / `#2c91af`) |
+| Pedantic Edge-Case Hunter  | Boundary cases & contradictions  | Electric Violet / Deep Violet (`#b26bf5` / `#8200db`) |
 
 ## Typography
 
-| Role      | Font       | CSS Variable        |
-| --------- | ---------- | ------------------- |
-| UI text   | Geist Sans | `--font-geist-sans` |
-| Code/mono | Geist Mono | `--font-geist-mono` |
+| Role         | Font             | CSS Variable        |
+| ------------ | ---------------- | ------------------- |
+| Headings     | DM Serif Display | `--font-display`    |
+| UI & Body    | Nunito Sans      | `--font-sans`       |
+| Code / Mono  | Geist Mono       | `--font-mono`       |
 
-Both fonts are loaded via `next/font/google` and applied as CSS variables on the `<html>` element. The base `body` uses Geist Sans with `antialiased`.
+Loaded via `next/font/google` on `<html>`. Display headings use `font-display` at `400` weight with tight letter-spacing (`-0.02em`).
 
-## Border Radius
+## Border Radius & Elevation
 
-Radius increases with surface depth — smaller for inner elements, larger for outer containers.
-
-| Context           | Class         |
-| ----------------- | ------------- |
-| Inline / small UI | `rounded-xl`  |
-| Cards / panels    | `rounded-2xl` |
-| Modal / overlay   | `rounded-3xl` |
+- `rounded-xl` (`12px`) for inline badges, inputs, and buttons
+- `rounded-2xl` (`16px`) for cards and panels with paper-on-paper `--shadow-subtle`
+- `rounded-3xl` (`24px`) for modals and dialogs
 
 ## Component Library
 
-Use **shadcn/ui** and **shadcn chat UI components** directly on top of Tailwind (`components/ui/`). Do not hand-roll custom chat message primitives when shadcn components cover them. Install new shadcn components via the `shadcn` CLI.
+Use **shadcn/ui** components directly (`components/ui/`). Do not hand-roll custom chat primitives when shadcn `Card`, `ScrollArea`, `Avatar`, `Badge`, `Textarea`, and `Button` cover them.
 
 ## Layout Patterns
 
-- **Top Navbar**: App title (`RubberDuck Arena`), active topic pill, remaining free-tier calls badge (`5/5` → `0/5`), Provider Settings trigger, and **Export Markdown** button.
-- **2-Column Arena Workspace** (full-viewport height on desktop, stacked on mobile):
-  - **Left Column (~65% — Chat Arena)**:
-    - Topic selector / preset chips (visible on empty state) + Persona Toggles bar (with a visible warning discouraging disabling personas).
-    - Scrollable Group Chat Thread rendering user explanations and persona-badged replies.
-    - Free-tier Rate-Limit Banner: reminds users to reply to all active personas in one batched message and documents the `skip` keyword (e.g., `skip engineer`).
-    - Composer textarea + Send button.
-  - **Right Column (~35% — Confusion Heatmap Panel)**:
-    - Overall **Mastery Score** progress ring/bar (`0–100%`).
-    - **Topic-Level Confusion Heatmap**: 4–6 sub-concept cards colored by clarity (`--state-error` confused, `--state-warning` shaky, `--state-success` solid) with a 1-line "why confused" note.
-    - Next Challenge / Hint callout.
-- **Provider Settings Modal** (`rounded-3xl`): Switch between **Built-in Demo (5 free calls)**, **OpenRouter BYOK**, and **Ollama (`ngrok` URL + model name e.g. `qwen2.5:14b`)**.
+- **Top Navbar**: Serif brand title (`RubberDuck Arena`), active topic badge, remaining free-tier calls badge (`5/5` → `0/5`), Provider Settings button, Export Markdown button, and New Session button.
+- **2-Column Arena Workspace**:
+  - **Left Column (~65% — Chat Arena)**: Empty-state preset topic chips + explanation starter, or active scrollable group chat thread + Persona Toggles bar (with discouragement nudge) + Free-tier batched-reply & `skip` banner + Composer.
+  - **Right Column (~35% — Confusion Heatmap Panel)**: Overall **Mastery Score** progress bar (`0–100%`), 4–6 **Topic-Level Confusion Heatmap** cards (`Confused` / `Shaky` / `Solid`), and **Next Challenge Hint**.
+- **Provider Settings Modal** (`rounded-3xl`): Switch between **Built-in Demo (5 free calls)**, **OpenRouter BYOK**, and **Ollama (`ngrok` URL + model)**.
 
 ## Icons
 
-Lucide React. Stroke-based icons only — no filled variants. Icon sizes: `h-4 w-4` for inline, `h-5 w-5` for buttons, `h-8 w-8` for empty states.
+Lucide React. Stroke-based icons only (`h-4 w-4` inline, `h-5 w-5` buttons, `h-8 w-8` empty states).

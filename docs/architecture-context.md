@@ -13,7 +13,7 @@
 ## System Boundaries
 
 - `app/api/` — Thin authenticated/validated request handlers: input validation, 5-call free-tier rate limiting, SSRF-safe URL checking, and invoking `lib/llm` + `lib/arena`.
-- `lib/llm/` — Provider adapters (OpenRouter & Ollama), structured JSON prompt formatting, timeout handling, and Zod response parsing.
+- `lib/llm/` — Provider adapters (OpenRouter & Ollama), dynamic free-model auto-router (`openrouter-router.ts`) with fallback cascade and cooldowns, structured JSON prompt formatting, timeout handling, and Zod response parsing.
 - `lib/arena/` — Domain logic: persona definitions, prompt builders, `skip` directive parsing, and Confusion Heatmap state reducers.
 - `lib/storage/` — Browser `localStorage` persistence helpers and Markdown export formatting.
 - `components/` — Pure UI composition (`components/ui/` for shadcn/ui primitives, `components/arena/` for workspace panels).

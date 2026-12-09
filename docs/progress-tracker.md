@@ -4,16 +4,22 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Phase 1: Project Scaffolding & Design Tokens (ready to start)
+- Phase 4: Live End-to-End Verification, README & Deployment
 
 ## Current Goal
 
-- Initialize Next.js 16 + TypeScript + Tailwind + shadcn/ui + Zod, configure `globals.css` dark theme tokens and Geist fonts, and define shared `types/arena.ts` contracts.
+- Add `OPENROUTER_API_KEY` to `.env.local` (and Vercel), verify the live multi-turn debate + Confusion Heatmap + Ollama `ngrok` / BYOK flows in the browser, polish `README.md`, and submit to Devpost.
 
 ## Completed
 
 - Completed spec interview (`interview-me`) and locked in architecture, security, UI, and scope for **RubberDuck Arena**.
 - Populated all 6 planning documents in `docs/`.
+- **Unit 1 Complete**: Scaffolded Next.js 16.5.1 + TypeScript + Tailwind CSS v4 + `shadcn/ui` (12 primitives in `components/ui/`) + `zod` + `lucide-react` + `vitest@3`; configured dark-only theme tokens in `app/globals.css`, Geist fonts + `TooltipProvider` in `app/layout.tsx`, and shared contracts in `types/arena.ts`. Verified with `npx tsc --noEmit` and `npm run build` (both passed).
+- **Unit 2 Complete**: Implemented `lib/arena/` (`personas.ts`, `skip-parser.ts`, `prompt-builder.ts` with commented post-MVP parallel stub), `lib/llm/` (`ssrf-guard.ts`, `json-parser.ts`, `rate-limiter.ts`, `provider-client.ts`), and thin API routes (`app/api/arena/route.ts`, `app/api/health/route.ts`). Verified with `npm test` (3 suites, 11/11 tests passed), `npx tsc --noEmit`, and `npm run build`.
+- **Unit 3 & 4 Complete**: Applied the Parchment Cream (`#f8f7f2`) + Electric Violet (`#b26bf5`) + DM Serif Display / Nunito Sans editorial theme in `app/globals.css`, `app/layout.tsx`, and `docs/ui-context.md`; built `lib/storage/session-store.ts` (`localStorage` + Markdown export) and `components/arena/` (`Navbar.tsx`, `PersonaToggles.tsx`, `ChatArena.tsx`, `HeatmapPanel.tsx`, `ProviderModal.tsx`), and wired `app/page.tsx`.
+- **OpenRouter Auto-Router Added**: Implemented `lib/llm/openrouter-router.ts` to dynamically discover & rank free OpenRouter chat models (`openrouter.ai/api/v1/models`, 10-min cache) and automatically cascade across up to 4 candidates with 2-min failure cooldowns.
+- **Group Chat UI & Humanizer Upgrade**: Installed `shadcn-chat` registry components (`components/chat/*`), created `components/ui/conversation.tsx`, `message.tsx`, and `actions.tsx` (matching the 21st.dev `ai-actions` layout with working Copy, Like/Dislike, and Skip-next-turn actions), wired them into `components/arena/ChatArena.tsx` with custom SVG character avatars (`public/avatars/*.svg`), and embedded `/humanizer` plain-English rules into `lib/arena/prompt-builder.ts`.
+- **Containerless Gemini-Style Canvas, Right-Hand Heatmap Drawer & Motion**: Removed the outer Card container around `ChatArena.tsx`; fixed the `"Ask Ducky"` pill bar order; added a collapsible right-hand `HeatmapPanel.tsx` drawer; added GPU-only `@starting-style` + `:active` press animations (`--ease-out`, `--ease-drawer`) with `@media (prefers-reduced-motion: reduce)` and pointer hover gating in `app/globals.css`. Verified with `npx tsc --noEmit` and `npm run build` (exit 0).
 
 ## In Progress
 
