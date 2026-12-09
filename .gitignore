@@ -4,3 +4,4 @@ node_modules/
 .env*.local
 .agents/cache/
 good_ideas.md
+*.tsbuildinfo
