@@ -181,7 +181,7 @@ export async function callArenaLlm(
   messages: LlmMessage[]
 ): Promise<ArenaTurnResponse> {
   if (provider.mode === "demo") {
-    const serverKey = process.env.OPENROUTER_API_KEY;
+    const serverKey = process.env.OPENROUTER_API_KEY?.trim();
     if (!serverKey) {
       throw new LlmProviderError(
         "Server demo OpenRouter key is not configured. Switch to OpenRouter BYOK or Ollama ngrok in Provider Settings.",
@@ -193,7 +193,8 @@ export async function callArenaLlm(
   }
 
   if (provider.mode === "openrouter") {
-    if (!provider.openRouterApiKey) {
+    const userKey = provider.openRouterApiKey?.trim();
+    if (!userKey) {
       throw new LlmProviderError(
         "Please provide your OpenRouter API key in Provider Settings.",
         "PROVIDER_ERROR",
@@ -201,7 +202,7 @@ export async function callArenaLlm(
       );
     }
     return callOpenRouterAuto(
-      provider.openRouterApiKey,
+      userKey,
       provider.openRouterModel,
       messages
     );

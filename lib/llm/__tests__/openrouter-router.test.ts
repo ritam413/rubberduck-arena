@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import {
+  FALLBACK_FREE_MODELS,
+  getBestFreeOpenRouterModels,
   rankFreeModels,
   executeWithModelFallback,
   markModelCoolingDown,
@@ -79,5 +81,32 @@ describe("executeWithModelFallback & cooldown", () => {
 
     expect(result).toBe("ok:model-b:free");
     expect(tried).toEqual(["model-b:free"]);
+  });
+
+  it("rotates starting model across consecutive calls", async () => {
+    const picked: string[] = [];
+    const models = ["model-1:free", "model-2:free", "model-3:free"];
+
+    for (let i = 0; i < 4; i++) {
+      const res = await executeWithModelFallback(models, async (m) => {
+        picked.push(m);
+        return m;
+      });
+      expect(res).toBe(models[i % models.length]);
+    }
+
+    expect(picked).toEqual([
+      "model-1:free",
+      "model-2:free",
+      "model-3:free",
+      "model-1:free",
+    ]);
+  });
+
+  it("returns curated chat-capable free models without non-chat endpoints", async () => {
+    const models = await getBestFreeOpenRouterModels();
+    expect(models).toEqual(FALLBACK_FREE_MODELS);
+    expect(models).not.toContain("scaledown/toolcall:free");
+    expect(models).not.toContain("perplexity/pplx-decider-v1.3:free");
   });
 });

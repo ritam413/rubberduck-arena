@@ -7,17 +7,23 @@ export interface OpenRouterCatalogModel {
   context_length?: number;
 }
 
-const CATALOG_URL = "https://openrouter.ai/api/v1/models";
-const CATALOG_TTL_MS = 10 * 60 * 1000;
 const COOLDOWN_MS = 2 * 60 * 1000;
 const MAX_FALLBACK_ATTEMPTS = 4;
 
+/**
+ * Curated chat-capable `:free` models from https://openrouter.ai/collections/free-models
+ * (excluding non-chat endpoints such as toolcall, decider, rerank, embed, and span models).
+ */
 export const FALLBACK_FREE_MODELS: string[] = [
-  "meta-llama/llama-3.3-70b-instruct:free",
-  "google/gemma-3-27b-it:free",
-  "qwen/qwen3-14b:free",
-  "mistralai/mistral-small-3.1-24b-instruct:free",
-  "deepseek/deepseek-r1-0528:free",
+  "google/gemma-4-31b-it:free",
+  "google/gemma-4-26b-a4b-it:free",
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "meta/muse-ember-1.1:free",
+  "nvidia/nemotron-3.5-super-vl:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "recursive/flint-v1.1:free",
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "liquid/lfm-3-1.7b:free",
 ];
 
 const EXCLUDED_KEYWORDS = [
@@ -29,6 +35,10 @@ const EXCLUDED_KEYWORDS = [
   "vision-only",
   "guard",
   "moderation",
+  "rerank",
+  "toolcall",
+  "decider",
+  "span-",
 ];
 
 const MODEL_TIER_SCORES: { pattern: RegExp; score: number }[] = [
@@ -43,7 +53,7 @@ const MODEL_TIER_SCORES: { pattern: RegExp; score: number }[] = [
   { pattern: /gemma/i, score: 60 },
 ];
 
-let cachedModels: { models: string[]; fetchedAt: number } | null = null;
+let rotationOffset = 0;
 const cooldownMap = new Map<string, number>();
 
 function isFreeModel(model: OpenRouterCatalogModel): boolean {
@@ -90,46 +100,31 @@ export function isModelCoolingDown(modelId: string): boolean {
 }
 
 export function resetRouterState(): void {
-  cachedModels = null;
+  rotationOffset = 0;
   cooldownMap.clear();
 }
 
 export async function getBestFreeOpenRouterModels(): Promise<string[]> {
-  if (cachedModels && Date.now() - cachedModels.fetchedAt < CATALOG_TTL_MS) {
-    return cachedModels.models;
-  }
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 6000);
-
-  try {
-    const res = await fetch(CATALOG_URL, {
-      signal: controller.signal,
-      headers: { Accept: "application/json" },
-    });
-    if (!res.ok) {
-      return FALLBACK_FREE_MODELS;
-    }
-
-    const payload = (await res.json()) as { data?: OpenRouterCatalogModel[] };
-    const ranked = rankFreeModels(payload.data ?? []);
-    const merged = Array.from(new Set([...ranked, ...FALLBACK_FREE_MODELS]));
-
-    cachedModels = { models: merged, fetchedAt: Date.now() };
-    return merged;
-  } catch {
-    return FALLBACK_FREE_MODELS;
-  } finally {
-    clearTimeout(timer);
-  }
+  return [...FALLBACK_FREE_MODELS];
 }
 
 export async function executeWithModelFallback<T>(
   candidates: string[],
   runner: (modelId: string) => Promise<T>
 ): Promise<T> {
-  const ready = candidates.filter((id) => !isModelCoolingDown(id));
-  const pool = (ready.length > 0 ? ready : candidates).slice(
+  if (candidates.length === 0) {
+    throw new Error("No OpenRouter free models configured.");
+  }
+
+  const start = rotationOffset % candidates.length;
+  rotationOffset = (rotationOffset + 1) % candidates.length;
+  const rotated = [
+    ...candidates.slice(start),
+    ...candidates.slice(0, start),
+  ];
+
+  const ready = rotated.filter((id) => !isModelCoolingDown(id));
+  const pool = (ready.length > 0 ? ready : rotated).slice(
     0,
     MAX_FALLBACK_ATTEMPTS
   );
