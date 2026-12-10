@@ -39,6 +39,7 @@ interface ChatArenaProps {
   nextHint: string;
   isLoading: boolean;
   errorMessage: string | null;
+  mobileHeatmapOverlay?: React.ReactNode;
   onTopicChange: (topic: string) => void;
   onDraftChange: (draft: string) => void;
   onSubmit: () => void;
@@ -53,6 +54,7 @@ export function ChatArena({
   nextHint,
   isLoading,
   errorMessage,
+  mobileHeatmapOverlay,
   onTopicChange,
   onDraftChange,
   onSubmit,
@@ -119,7 +121,8 @@ export function ChatArena({
 
   if (!hasStarted) {
     return (
-      <div className="flex h-full min-h-0 flex-col justify-between gap-5 overflow-y-auto px-4 py-4">
+      <div className="relative h-full min-h-0">
+        <div className="flex h-full min-h-0 flex-col justify-between gap-5 overflow-y-auto px-4 py-4">
         <div className="space-y-5">
           <div>
             <Badge
@@ -236,13 +239,16 @@ export function ChatArena({
           </div>
         </div>
       </div>
+        {mobileHeatmapOverlay}
+      </div>
     );
   }
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <Conversation>
-        <ConversationContent className="px-4 py-4">
+      <div className="relative min-h-0 flex-1">
+        <Conversation className="h-full">
+          <ConversationContent className="px-4 py-4">
           {messages.map((msg) => {
             const timeStr = new Date(msg.timestamp).toLocaleTimeString([], {
               hour: "2-digit",
@@ -348,7 +354,9 @@ export function ChatArena({
           ) : null}
           <div ref={bottomRef} />
         </ConversationContent>
-      </Conversation>
+        </Conversation>
+        {mobileHeatmapOverlay}
+      </div>
 
       <div className="relative px-4 pt-1 pb-3">
         {errorMessage ? (

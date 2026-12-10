@@ -242,8 +242,8 @@ export default function HomePage() {
       />
 
       <main className="relative flex min-h-0 flex-1 overflow-hidden">
-        <div className="relative flex min-h-0 flex-1 flex-col pt-12">
-          <div className="absolute top-2.5 right-4 z-30 flex items-center gap-2">
+        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col pt-12">
+          <div className="absolute top-2.5 right-3 z-30 flex items-center gap-1.5 sm:right-4 sm:gap-2">
             <PersonaToggles
               activePersonas={activePersonas}
               onToggle={handleTogglePersona}
@@ -254,13 +254,13 @@ export default function HomePage() {
               type="button"
               onClick={() => setHeatmapOpen((prev) => !prev)}
               aria-label="Toggle Confusion Heatmap"
-              className={`anim-press flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold shadow-sm backdrop-blur-sm transition-colors ${
+              className={`anim-press flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold shadow-sm backdrop-blur-sm transition-colors sm:h-9 sm:px-3 ${
                 heatmapOpen
                   ? "border-brand bg-subtle text-brand-deep"
                   : "border-surface-border bg-elevated/90 text-copy-primary hover:bg-subtle hover:text-brand-deep"
               }`}
             >
-              <Flame className="h-3.5 w-3.5 text-state-warning" />
+              <Flame className="h-3.5 w-3.5 shrink-0 text-state-warning" />
               <span>Heatmap</span>
               {heatmap.length > 0 ? (
                 <span className="rounded-full bg-surface px-1.5 py-0.5 font-mono text-[10px] text-copy-secondary">
@@ -300,6 +300,19 @@ export default function HomePage() {
               nextHint={nextHint}
               isLoading={isLoading}
               errorMessage={errorMessage}
+              mobileHeatmapOverlay={
+                <div
+                  className={`absolute inset-0 z-20 overflow-hidden sm:hidden ${
+                    heatmapOpen ? "pointer-events-auto" : "pointer-events-none"
+                  }`}
+                >
+                  <HeatmapPanel
+                    open={heatmapOpen}
+                    heatmap={heatmap}
+                    onClose={() => setHeatmapOpen(false)}
+                  />
+                </div>
+              }
               onTopicChange={setTopic}
               onDraftChange={setDraftInput}
               onSubmit={handleSubmit}
@@ -308,14 +321,19 @@ export default function HomePage() {
           </div>
         </div>
 
-        {heatmapOpen ? (
-          <div className="anim-drawer-in h-full w-full shrink-0 sm:w-96">
-            <HeatmapPanel
-              heatmap={heatmap}
-              onClose={() => setHeatmapOpen(false)}
-            />
-          </div>
-        ) : (
+        <div
+          className={`absolute inset-y-0 right-0 z-40 hidden w-96 overflow-hidden sm:block ${
+            heatmapOpen ? "pointer-events-auto" : "pointer-events-none"
+          }`}
+        >
+          <HeatmapPanel
+            open={heatmapOpen}
+            heatmap={heatmap}
+            onClose={() => setHeatmapOpen(false)}
+          />
+        </div>
+
+        {!heatmapOpen ? (
           <button
             type="button"
             onClick={() => setHeatmapOpen(true)}
@@ -325,7 +343,7 @@ export default function HomePage() {
           >
             <Flame className="h-3.5 w-3.5" />
           </button>
-        )}
+        ) : null}
       </main>
 
       <ProviderModal

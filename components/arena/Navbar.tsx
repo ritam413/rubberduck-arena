@@ -61,18 +61,21 @@ export function Navbar({
 
   if (collapsed) {
     return (
-      <div className="fixed top-2.5 left-4 z-30">
+      <div className="fixed top-2.5 left-3 z-30 sm:left-4">
         <Button
           type="button"
           variant="outline"
           size="sm"
           onClick={() => setCollapsed(false)}
           aria-label="Expand navbar"
-          className="h-7 rounded-full border-surface-border bg-elevated/95 px-2.5 text-xs text-copy-primary shadow-sm backdrop-blur-sm hover:bg-subtle hover:text-brand-deep"
+          className="h-8 rounded-full border-surface-border bg-elevated/95 px-2.5 text-xs text-copy-primary shadow-sm backdrop-blur-sm hover:bg-subtle hover:text-brand-deep sm:h-7"
         >
-          <Sparkles className="mr-1.5 h-3 w-3 text-brand-deep" />
-          <span className="font-display text-sm">RubberDuck Arena</span>
-          <ChevronDown className="ml-1.5 h-3.5 w-3.5 text-copy-muted" />
+          <Sparkles className="mr-1.5 h-3 w-3 shrink-0 text-brand-deep" />
+          <span className="font-display text-sm sm:hidden">Arena</span>
+          <span className="hidden font-display text-sm sm:inline">
+            RubberDuck Arena
+          </span>
+          <ChevronDown className="ml-1 h-3.5 w-3.5 shrink-0 text-copy-muted sm:ml-1.5" />
         </Button>
       </div>
     );

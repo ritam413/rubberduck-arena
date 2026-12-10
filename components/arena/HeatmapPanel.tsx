@@ -1,7 +1,14 @@
 "use client";
 
+import { useRef } from "react";
 import Image from "next/image";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import { Flame, X } from "lucide-react";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(useGSAP);
+}
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -14,6 +21,7 @@ import { PERSONAS } from "@/lib/arena/personas";
 import type { HeatmapConcept, HeatmapStatus } from "@/types/arena";
 
 interface HeatmapPanelProps {
+  open: boolean;
   heatmap: HeatmapConcept[];
   onClose?: () => void;
 }
@@ -39,9 +47,94 @@ const STATUS_STYLE: Record<
   },
 };
 
-export function HeatmapPanel({ heatmap, onClose }: HeatmapPanelProps) {
+export function HeatmapPanel({ open, heatmap, onClose }: HeatmapPanelProps) {
+  const panelRef = useRef<HTMLElement>(null);
+  const hasInitialized = useRef(false);
+
+  useGSAP(
+    () => {
+      const panel = panelRef.current;
+      if (!panel) return;
+
+      gsap.killTweensOf(panel);
+
+      if (!hasInitialized.current) {
+        hasInitialized.current = true;
+        if (!open) {
+          gsap.set(panel, {
+            xPercent: 100,
+            autoAlpha: 0,
+            force3D: true,
+          });
+          return;
+        }
+        gsap.fromTo(
+          panel,
+          { xPercent: 100, autoAlpha: 1 },
+          {
+            xPercent: 0,
+            autoAlpha: 1,
+            duration: 0.45,
+            ease: "power3.out",
+            force3D: true,
+          }
+        );
+        return;
+      }
+
+      if (open) {
+        gsap.fromTo(
+          panel,
+          { xPercent: 100, autoAlpha: 1 },
+          {
+            xPercent: 0,
+            autoAlpha: 1,
+            duration: 0.45,
+            ease: "power3.out",
+            force3D: true,
+          }
+        );
+
+        const cards = gsap.utils.toArray<HTMLElement>(".heatmap-card");
+        if (cards.length > 0) {
+          gsap.killTweensOf(cards);
+          gsap.fromTo(
+            cards,
+            { x: 24, opacity: 0 },
+            {
+              x: 0,
+              opacity: 1,
+              duration: 0.3,
+              stagger: 0.04,
+              delay: 0.12,
+              ease: "power3.out",
+              force3D: true,
+              clearProps: "transform",
+            }
+          );
+        }
+      } else {
+        gsap.to(panel, {
+          xPercent: 100,
+          autoAlpha: 1,
+          duration: 0.32,
+          ease: "power3.inOut",
+          force3D: true,
+          onComplete: () => {
+            gsap.set(panel, { autoAlpha: 0 });
+          },
+        });
+      }
+    },
+    { scope: panelRef, dependencies: [open] }
+  );
+
   return (
-    <aside className="flex h-full min-h-0 flex-col border-l border-surface-border bg-elevated/95 backdrop-blur-sm">
+    <aside
+      ref={panelRef}
+      aria-hidden={!open}
+      className="flex h-full min-h-0 flex-col border-y border-surface-border bg-elevated/95 shadow-2xl backdrop-blur-md will-change-transform sm:border-y-0 sm:border-l"
+    >
       <div className="flex shrink-0 items-center justify-between border-b border-surface-border px-4 py-3">
         <div className="flex items-center gap-2 font-display text-lg text-copy-primary">
           <Flame className="h-4 w-4 text-state-warning" />
@@ -80,7 +173,7 @@ export function HeatmapPanel({ heatmap, onClose }: HeatmapPanelProps) {
               return (
                 <div
                   key={item.id}
-                  className="rounded-xl border border-surface-border bg-base p-3"
+                  className="heatmap-card rounded-xl border border-surface-border bg-base p-3"
                 >
                   <div className="mb-1.5 flex items-start justify-between gap-2">
                     <span className="text-sm font-semibold text-copy-primary">
