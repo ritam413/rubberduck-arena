@@ -15,7 +15,7 @@ export interface PersonaDefinition {
 export const PERSONAS: Record<PersonaId, PersonaDefinition> = {
   kid: {
     id: "kid",
-    name: "Literal 10-Year-Old",
+    name: "10-Year-Kid",
     shortLabel: "Kid",
     role: "Jargon & intuition check",
     avatarUrl: "/avatars/kid.svg",
@@ -27,7 +27,7 @@ export const PERSONAS: Record<PersonaId, PersonaDefinition> = {
   },
   engineer: {
     id: "engineer",
-    name: "Skeptical Senior Engineer",
+    name: "Senior Engineer",
     shortLabel: "Engineer",
     role: "Scale, tradeoffs & failure modes",
     avatarUrl: "/avatars/engineer.svg",
@@ -39,7 +39,7 @@ export const PERSONAS: Record<PersonaId, PersonaDefinition> = {
   },
   hunter: {
     id: "hunter",
-    name: "Pedantic Edge-Case Hunter",
+    name: "Edge-Case Hunter",
     shortLabel: "Hunter",
     role: "Boundary cases & contradictions",
     avatarUrl: "/avatars/hunter.svg",

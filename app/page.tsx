@@ -230,7 +230,7 @@ export default function HomePage() {
           : "text-state-error";
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-base">
+    <div className="flex h-dvh flex-col overflow-hidden bg-base">
       <Navbar
         topic={topic}
         provider={provider}
@@ -253,15 +253,16 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setHeatmapOpen((prev) => !prev)}
-              aria-label="Toggle Confusion Heatmap"
-              className={`anim-press flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold shadow-sm backdrop-blur-sm transition-colors sm:h-9 sm:px-3 ${
+              aria-expanded={heatmapOpen}
+              aria-label="Toggle Hints"
+              className={`anim-press flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold shadow-sm backdrop-blur-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 sm:h-9 sm:px-3 ${
                 heatmapOpen
                   ? "border-brand bg-subtle text-brand-deep"
                   : "border-surface-border bg-elevated/90 text-copy-primary hover:bg-subtle hover:text-brand-deep"
               }`}
             >
-              <Flame className="h-3.5 w-3.5 shrink-0 text-state-warning" />
-              <span>Heatmap</span>
+              <Flame aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-state-warning" />
+              <span>Hints</span>
               {heatmap.length > 0 ? (
                 <span className="rounded-full bg-surface px-1.5 py-0.5 font-mono text-[10px] text-copy-secondary">
                   {heatmap.length}
@@ -276,6 +277,7 @@ export default function HomePage() {
             </span>
             <Progress
               value={masteryScore}
+              aria-label="Mastery score"
               className={`h-2 flex-1 bg-surface ${masteryBarColor}`}
             />
             <span
@@ -337,8 +339,8 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => setHeatmapOpen(true)}
-            aria-label="Open Confusion Heatmap"
-            title="Open Confusion Heatmap"
+            aria-label="Open Hints"
+            title="Open Hints"
             className="hidden h-full w-5 shrink-0 cursor-pointer items-center justify-center border-l border-surface-border/50 bg-transparent text-copy-faint transition hover:w-7 hover:bg-surface/60 hover:text-state-warning sm:flex"
           >
             <Flame className="h-3.5 w-3.5" />

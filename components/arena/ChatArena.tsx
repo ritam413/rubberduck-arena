@@ -11,13 +11,18 @@ import {
   CopyIcon,
   Lightbulb,
   Loader2,
-  Send,
+  Mic,
   SkipForwardIcon,
-  Sparkles,
+  Square,
   ThumbsDownIcon,
   ThumbsUpIcon,
   X,
 } from "lucide-react";
+import {
+  formatDuration,
+  MAX_RECORDING_SECONDS,
+  useVoiceInput,
+} from "@/hooks/useVoiceInput";
 import { Action, Actions } from "@/components/ui/actions";
 import {
   Conversation,
@@ -27,7 +32,6 @@ import { Message, MessageContent } from "@/components/ui/message";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { PERSONAS, PRESET_TOPICS } from "@/lib/arena/personas";
 import type { ChatMessage, PersonaId } from "@/types/arena";
 
@@ -65,6 +69,17 @@ export function ChatArena({
   const [reactions, setReactions] = useState<Record<string, "up" | "down">>({});
   const [showHint, setShowHint] = useState(false);
 
+  const {
+    isRecording,
+    elapsedSeconds,
+    voiceError,
+    toggleRecording,
+  } = useVoiceInput({
+    draftInput,
+    onDraftChange,
+  });
+
+  const activeError = voiceError || errorMessage;
   const hasStarted = messages.length > 0;
 
   useEffect(() => {
@@ -122,30 +137,23 @@ export function ChatArena({
   if (!hasStarted) {
     return (
       <div className="relative h-full min-h-0">
-        <div className="flex h-full min-h-0 flex-col justify-between gap-5 overflow-y-auto px-4 py-4">
-        <div className="space-y-5">
-          <div>
-            <Badge
-              variant="outline"
-              className="mb-2 rounded-xl border-subtle-border bg-subtle text-brand-deep"
-            >
-              <Sparkles className="mr-1 h-3 w-3" />
-              Adversarial Feynman Method
-            </Badge>
-            <h2 className="font-display text-2xl text-copy-primary sm:text-3xl">
+        <div className="flex h-full min-h-0 flex-col justify-between gap-2.5 overflow-hidden px-4 py-2 sm:gap-4 sm:py-4">
+        <div className="flex min-h-0 flex-1 flex-col gap-2.5 sm:gap-4">
+          <div className="shrink-0">
+            <h2 className="font-display text-xl leading-tight text-copy-primary sm:text-3xl">
               Think you understand a concept? Teach it to the Arena.
             </h2>
-            <p className="mt-1 text-sm text-copy-secondary">
+            <p className="mt-1 line-clamp-2 text-xs text-copy-secondary sm:line-clamp-none sm:text-sm">
               Pick a preset or enter your own topic, write a quick explanation,
               and defend it in a live group chat with 3 skeptical personas.
             </p>
           </div>
 
-          <div className="space-y-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-copy-muted">
+          <div className="shrink-0 space-y-1.5 sm:space-y-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-copy-muted sm:text-xs">
               Quick Presets
             </span>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
               {PRESET_TOPICS.map((preset) => (
                 <button
                   key={preset.title}
@@ -154,89 +162,144 @@ export function ChatArena({
                     onTopicChange(preset.title);
                     onDraftChange(preset.starterExplanation);
                   }}
-                  className="inline-flex items-center gap-1 rounded-xl border border-surface-border bg-elevated px-3 py-1.5 text-xs font-semibold text-copy-primary transition hover:border-brand hover:bg-subtle hover:text-brand-deep"
+                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-surface-border bg-elevated px-2.5 py-1 text-xs font-semibold text-copy-primary transition hover:border-brand hover:bg-subtle hover:text-brand-deep sm:px-3 sm:py-1.5"
                 >
                   <span>{preset.title}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
+                  <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 opacity-60" />
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="space-y-3">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-copy-secondary">
+          <div className="flex min-h-0 flex-1 flex-col gap-2.5 sm:gap-3">
+            <div className="shrink-0">
+              <label
+                htmlFor="arena-topic-input"
+                className="mb-1 block text-xs font-semibold text-copy-secondary"
+              >
                 Concept / Topic
               </label>
               <Input
+                id="arena-topic-input"
                 placeholder="e.g., How HTTPS & TLS Handshake Work"
                 value={topic}
                 onChange={(e) => onTopicChange(e.target.value)}
-                className="rounded-xl border-surface-border bg-elevated text-sm"
+                className="h-9 rounded-xl border-surface-border bg-elevated text-sm sm:h-10"
               />
             </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-copy-secondary">
+            <div className="flex min-h-0 flex-1 flex-col">
+              <label
+                htmlFor="arena-explanation-input"
+                className="mb-1 block shrink-0 text-xs font-semibold text-copy-secondary"
+              >
                 Your Initial Explanation
               </label>
-              <Textarea
-                rows={5}
-                placeholder="Explain the concept in plain English as if you're teaching it..."
-                value={draftInput}
-                onChange={(e) => onDraftChange(e.target.value)}
-                onKeyDown={handleStarterKeyDown}
-                className="resize-none rounded-xl border-surface-border bg-elevated text-sm leading-relaxed"
-              />
+              <div className="flex min-h-0 flex-1 flex-col justify-between rounded-2xl border border-surface-border bg-elevated px-3.5 pt-2.5 pb-2 shadow-xs transition focus-within:border-brand sm:pt-3">
+                <textarea
+                  id="arena-explanation-input"
+                  rows={2}
+                  placeholder="Explain the concept in plain English as if you're teaching it..."
+                  value={draftInput}
+                  onChange={(e) => onDraftChange(e.target.value)}
+                  onKeyDown={handleStarterKeyDown}
+                  disabled={isLoading}
+                  aria-invalid={Boolean(activeError)}
+                  aria-describedby={activeError ? "arena-starter-error" : undefined}
+                  className="min-h-0 w-full flex-1 resize-none bg-transparent text-sm leading-relaxed text-copy-primary placeholder:text-copy-muted focus:outline-none"
+                />
+                <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-surface-border/60 pt-2">
+                  <span className="hidden text-[11px] text-copy-muted sm:inline">
+                    <kbd className="rounded border border-surface-border bg-surface px-1.5 py-0.5 font-mono text-[10px]">
+                      Ctrl/Cmd + Enter
+                    </kbd>{" "}
+                    to send
+                  </span>
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:flex-initial"
+                  >
+                    {isRecording ? (
+                      <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-state-error/10 px-2.5 py-1 font-mono text-[11px] font-semibold tabular-nums text-state-error">
+                        <span
+                          aria-hidden="true"
+                          className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-state-error"
+                        />
+                        {formatDuration(elapsedSeconds)} /{" "}
+                        {formatDuration(MAX_RECORDING_SECONDS)}
+                      </span>
+                    ) : null}
+                    <button
+                      type="button"
+                      disabled={isLoading}
+                      onClick={toggleRecording}
+                      aria-pressed={isRecording}
+                      aria-label={
+                        isRecording ? "Stop voice recording" : "Start voice input"
+                      }
+                      title={
+                        isRecording ? "Stop voice input" : "Speak your explanation"
+                      }
+                      className={`flex h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full px-2.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:opacity-40 ${
+                        isRecording
+                          ? "bg-state-error/15 text-state-error hover:bg-state-error/25"
+                          : "text-copy-secondary hover:bg-surface hover:text-brand-deep"
+                      }`}
+                    >
+                      {isRecording ? (
+                        <Square aria-hidden="true" className="h-3.5 w-3.5 fill-current" />
+                      ) : (
+                        <Mic aria-hidden="true" className="h-4 w-4" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={
+                        isLoading ||
+                        isRecording ||
+                        !topic.trim() ||
+                        !draftInput.trim()
+                      }
+                      onClick={onSubmit}
+                      aria-label="Enter the Arena"
+                      title="Enter the Arena"
+                      className="anim-press flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:opacity-40"
+                    >
+                      {isLoading ? (
+                        <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <ArrowUp aria-hidden="true" className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
         <div className="space-y-3 pb-2">
-          {errorMessage ? (
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-state-error/40 bg-state-error/10 px-3 py-2 text-xs text-state-error">
+          {activeError ? (
+            <div
+              id="arena-starter-error"
+              role="alert"
+              className="flex items-center justify-between gap-2 rounded-xl border border-state-error/40 bg-state-error/10 px-3 py-2 text-xs text-state-error"
+            >
               <div className="flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 shrink-0" />
-                <span>{errorMessage}</span>
+                <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
+                <span>{activeError}</span>
               </div>
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
                 onClick={onOpenProvider}
-                className="h-7 rounded-xl border-state-error/40 bg-elevated text-xs text-copy-primary"
+                className="h-7 shrink-0 rounded-xl border-state-error/40 bg-elevated text-xs text-copy-primary"
               >
                 Provider
               </Button>
             </div>
           ) : null}
-
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-xs text-copy-muted">
-              Tip: Press{" "}
-              <kbd className="rounded border border-surface-border bg-surface px-1.5 py-0.5 font-mono text-[11px]">
-                Ctrl/Cmd + Enter
-              </kbd>{" "}
-              to send
-            </span>
-            <Button
-              type="button"
-              disabled={isLoading || !topic.trim() || !draftInput.trim()}
-              onClick={onSubmit}
-              className="rounded-xl bg-primary px-5 text-primary-foreground hover:bg-primary/90"
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Critiquing...
-                </>
-              ) : (
-                <>
-                  <Send className="mr-2 h-4 w-4" />
-                  Enter the Arena
-                </>
-              )}
-            </Button>
-          </div>
         </div>
       </div>
         {mobileHeatmapOverlay}
@@ -359,18 +422,22 @@ export function ChatArena({
       </div>
 
       <div className="relative px-4 pt-1 pb-3">
-        {errorMessage ? (
-          <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-state-error/40 bg-state-error/10 px-3 py-1.5 text-xs text-state-error">
+        {activeError ? (
+          <div
+            id="arena-reply-error"
+            role="alert"
+            className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-state-error/40 bg-state-error/10 px-3 py-1.5 text-xs text-state-error"
+          >
             <div className="flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 shrink-0" />
-              <span>{errorMessage}</span>
+              <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
+              <span>{activeError}</span>
             </div>
             <Button
               type="button"
               size="sm"
               variant="outline"
               onClick={onOpenProvider}
-              className="h-7 rounded-xl border-state-error/40 bg-elevated text-xs text-copy-primary"
+              className="h-7 shrink-0 rounded-xl border-state-error/40 bg-elevated text-xs text-copy-primary"
             >
               Switch Provider
             </Button>
@@ -399,52 +466,95 @@ export function ChatArena({
           </div>
         ) : null}
 
-        <div className="flex items-center gap-2 rounded-full border border-surface-border bg-surface py-1.5 pr-1.5 pl-4 shadow-sm">
+        <div className="flex items-center gap-1.5 rounded-full border border-surface-border bg-surface py-1.5 pr-1.5 pl-4 shadow-sm focus-within:border-brand sm:gap-2">
           <textarea
             rows={1}
+            aria-label="Reply to the Arena"
+            aria-invalid={Boolean(activeError)}
+            aria-describedby={activeError ? "arena-reply-error" : undefined}
             placeholder="Ask Ducky"
             value={draftInput}
             onChange={(e) => onDraftChange(e.target.value)}
             onKeyDown={handleReplyKeyDown}
             disabled={isLoading}
-            className="max-h-[120px] min-h-[36px] flex-1 resize-none bg-transparent py-1.5 text-sm text-copy-primary placeholder:text-copy-muted focus:outline-none"
+            className="max-h-[120px] min-h-[36px] min-w-0 flex-1 resize-none bg-transparent py-1.5 text-sm text-copy-primary placeholder:text-copy-muted focus:outline-none"
           />
 
           <button
             type="button"
             onClick={onOpenProvider}
-            className="hidden shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-copy-secondary transition hover:bg-elevated hover:text-copy-primary sm:inline-flex"
+            className="hidden shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-copy-secondary transition hover:bg-elevated hover:text-copy-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 sm:inline-flex"
           >
             <span>{providerLabel}</span>
-            <ChevronDown className="h-3.5 w-3.5 text-copy-muted" />
+            <ChevronDown aria-hidden="true" className="h-3.5 w-3.5 text-copy-muted" />
           </button>
 
           <button
             type="button"
             disabled={!nextHint}
             onClick={() => setShowHint((prev) => !prev)}
+            aria-expanded={showHint}
             aria-label="Show next focus hint"
             title="Next Focus hint"
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition ${
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 ${
               showHint
                 ? "bg-subtle text-brand-deep"
                 : "text-copy-secondary hover:bg-elevated hover:text-brand-deep disabled:opacity-35"
             }`}
           >
-            <Lightbulb className="h-4 w-4" />
+            <Lightbulb aria-hidden="true" className="h-4 w-4" />
+          </button>
+
+          {isRecording ? (
+            <span
+              role="status"
+              aria-live="polite"
+              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-state-error/10 px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-state-error"
+            >
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-state-error"
+              />
+              <span>{formatDuration(elapsedSeconds)}</span>
+              <span className="hidden sm:inline">
+                /{formatDuration(MAX_RECORDING_SECONDS)}
+              </span>
+            </span>
+          ) : null}
+
+          <button
+            type="button"
+            disabled={isLoading}
+            onClick={toggleRecording}
+            aria-pressed={isRecording}
+            aria-label={
+              isRecording ? "Stop voice recording" : "Start voice input"
+            }
+            title={isRecording ? "Stop voice input" : "Voice input"}
+            className={`flex h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full px-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:opacity-40 ${
+              isRecording
+                ? "bg-state-error/15 text-state-error hover:bg-state-error/25"
+                : "text-copy-secondary hover:bg-elevated hover:text-brand-deep"
+            }`}
+          >
+            {isRecording ? (
+              <Square aria-hidden="true" className="h-3.5 w-3.5 fill-current" />
+            ) : (
+              <Mic aria-hidden="true" className="h-4 w-4" />
+            )}
           </button>
 
           <button
             type="button"
-            disabled={isLoading || !draftInput.trim()}
+            disabled={isLoading || isRecording || !draftInput.trim()}
             onClick={onSubmit}
             aria-label="Send reply"
-            className="anim-press flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-40"
+            className="anim-press flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:opacity-40"
           >
             {isLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
             ) : (
-              <ArrowUp className="h-4 w-4" />
+              <ArrowUp aria-hidden="true" className="h-4 w-4" />
             )}
           </button>
         </div>
