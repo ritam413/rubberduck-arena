@@ -32,10 +32,11 @@ import { Message, MessageContent } from "@/components/ui/message";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PERSONAS, PRESET_TOPICS } from "@/lib/arena/personas";
-import type { ChatMessage, PersonaId } from "@/types/arena";
+import { ARENA_MODES, getArenaMode } from "@/lib/arena/personas";
+import { ARENA_MODE_IDS, type ArenaModeId, type ChatMessage, type PersonaId } from "@/types/arena";
 
 interface ChatArenaProps {
+  arenaMode: ArenaModeId;
   topic: string;
   draftInput: string;
   messages: ChatMessage[];
@@ -44,6 +45,7 @@ interface ChatArenaProps {
   isLoading: boolean;
   errorMessage: string | null;
   mobileHeatmapOverlay?: React.ReactNode;
+  onArenaModeChange: (mode: ArenaModeId) => void;
   onTopicChange: (topic: string) => void;
   onDraftChange: (draft: string) => void;
   onSubmit: () => void;
@@ -51,6 +53,7 @@ interface ChatArenaProps {
 }
 
 export function ChatArena({
+  arenaMode,
   topic,
   draftInput,
   messages,
@@ -59,11 +62,14 @@ export function ChatArena({
   isLoading,
   errorMessage,
   mobileHeatmapOverlay,
+  onArenaModeChange,
   onTopicChange,
   onDraftChange,
   onSubmit,
   onOpenProvider,
 }: ChatArenaProps) {
+  const modeConfig = getArenaMode(arenaMode);
+  const modePersonas = modeConfig.personas;
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [reactions, setReactions] = useState<Record<string, "up" | "down">>({});
@@ -108,7 +114,8 @@ export function ChatArena({
   };
 
   const handleSkipPersona = (personaId: PersonaId) => {
-    const directive = `skip ${personaId}`;
+    const alias = modePersonas[personaId].skipAliases[0] ?? personaId;
+    const directive = `skip ${alias}`;
     if (draftInput.toLowerCase().includes(directive)) return;
     const next = draftInput.trim()
       ? `${draftInput.trim()} ${directive}`
@@ -150,11 +157,43 @@ export function ChatArena({
           </div>
 
           <div className="shrink-0 space-y-1.5 sm:space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-copy-muted sm:text-xs">
+                Audience Mode
+              </span>
+              <span className="hidden text-[11px] text-copy-muted sm:inline">
+                {modeConfig.description}
+              </span>
+            </div>
+            <div className="flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+              {ARENA_MODE_IDS.map((id) => {
+                const cfg = ARENA_MODES[id];
+                const isSelected = id === arenaMode;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => onArenaModeChange(id)}
+                    aria-pressed={isSelected}
+                    className={`shrink-0 whitespace-nowrap rounded-xl border px-2.5 py-1 text-xs font-semibold transition sm:px-3 sm:py-1.5 ${
+                      isSelected
+                        ? "border-brand bg-subtle text-brand-deep shadow-xs"
+                        : "border-surface-border bg-elevated text-copy-secondary hover:border-brand/60 hover:bg-subtle/50 hover:text-copy-primary"
+                    }`}
+                  >
+                    {cfg.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="shrink-0 space-y-1.5 sm:space-y-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-copy-muted sm:text-xs">
               Quick Presets
             </span>
             <div className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
-              {PRESET_TOPICS.map((preset) => (
+              {modeConfig.presetTopics.map((preset) => (
                 <button
                   key={preset.title}
                   type="button"
@@ -328,7 +367,7 @@ export function ChatArena({
                     <span className="text-[11px] text-copy-muted">
                       Skipped:{" "}
                       {msg.skippedPersonas
-                        .map((id) => PERSONAS[id].shortLabel)
+                        .map((id) => modePersonas[id].shortLabel)
                         .join(", ")}
                     </span>
                   ) : null}
@@ -337,7 +376,7 @@ export function ChatArena({
             }
 
             if (msg.role === "persona" && msg.personaId) {
-              const persona = PERSONAS[msg.personaId];
+              const persona = modePersonas[msg.personaId];
               const reaction = reactions[msg.id];
               const isCopied = copiedId === msg.id;
 

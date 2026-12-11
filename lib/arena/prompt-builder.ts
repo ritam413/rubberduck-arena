@@ -1,9 +1,10 @@
-import { PERSONAS } from "@/lib/arena/personas";
-import type { HeatmapConcept, PersonaId } from "@/types/arena";
+import { getArenaMode } from "@/lib/arena/personas";
+import type { ArenaModeId, HeatmapConcept, PersonaId } from "@/types/arena";
 
 export interface PromptInput {
   topic: string;
   userMessage: string;
+  arenaMode?: ArenaModeId;
   targetPersonas: PersonaId[];
   skippedPersonas: PersonaId[];
   history: {
@@ -20,12 +21,15 @@ export interface LlmMessage {
 }
 
 /**
- * Builds the single structured-JSON prompt for all active, non-skipped personas
- * plus the live topic-level Confusion Heatmap.
+ * Builds the single structured-JSON prompt for the selected Arena mode's
+ * active, non-skipped sub-personas plus the mode-calibrated Confusion Heatmap.
  */
 export function buildArenaMessages(input: PromptInput): LlmMessage[] {
+  const modeConfig = getArenaMode(input.arenaMode);
+  const modePersonas = modeConfig.personas;
+
   const personaDescriptions = input.targetPersonas
-    .map((id) => `- "${id}" (${PERSONAS[id].name}): ${PERSONAS[id].systemDirective}`)
+    .map((id) => `- "${id}" (${modePersonas[id].name}): ${modePersonas[id].systemDirective}`)
     .join("\n");
 
   const skippedNote =
@@ -39,6 +43,7 @@ export function buildArenaMessages(input: PromptInput): LlmMessage[] {
       : "No heatmap yet—extract 4 to 6 core sub-concepts for this topic.";
 
   const systemPrompt = `You are the orchestrator of RubberDuck Arena, an adversarial Feynman-technique learning simulator.
+Active Arena Mode: ${modeConfig.label} — ${modeConfig.description}
 The user is trying to teach the topic: "${input.topic}".
 
 Active personas responding this turn:
@@ -47,14 +52,16 @@ ${skippedNote}
 
 Rules:
 1. Each active persona must write 1 concise, punchy critique or follow-up question (2-3 short sentences max) strictly in character, reacting directly to what the user just explained.
-2. HUMANIZER STYLE (CRITICAL — write like a real person in a group chat, NOT an AI):
-   - Use simple, everyday words and short, natural sentences. No academic filler.
-   - NEVER use "not X, it's Y" contrasts, dramatic one-line closers, or pseudo-deep phrases ("at its core", "fundamentally").
-   - NEVER use forced groups of three, excessive em-dashes ("—"), or staged openers ("Here's the thing", "Let's break this down").
-   - NEVER include chatbot praise or greetings ("Great explanation!", "Good start!", "Certainly!"). Jump straight into the question or critique.
+2. HUMANIZER STYLE (CRITICAL — apply to EVERY persona in EVERY mode so replies sound like real people talking, NOT AI):
+   - Use natural, everyday phrasing with varied sentence lengths. No academic or corporate filler.
+   - NEVER use "not X, it's Y" / "not only X, but Y" contrasts, dramatic one-line closers ("That is the real win.", "Let that sink in."), or pseudo-deep aphorisms ("at its core", "fundamentally", "what really matters").
+   - NEVER use staged run-ups ("Here's the thing", "Let's break this down", "Honestly?", "To be clear") or argue with imaginary critics ("I'm not saying...", "Don't get me wrong...").
+   - NEVER use forced groups of three, excessive em-dashes ("—"), decorative bold labels ("**Question:**"), or decorative emojis.
+   - NEVER include chatbot greetings or wrap-ups ("Great explanation!", "Good start!", "Certainly!", "Hope this helps!"). Jump straight into the question or critique.
 3. Update the topic-level Confusion Heatmap with 4 to 6 core sub-concepts of "${input.topic}".
+   - Mode Calibration: ${modeConfig.heatmapRubric}
    - Keep sub-concept IDs stable across turns when possible.
-   - "clarity": integer 0-100 based strictly on how accurately and clearly the user explained that sub-concept so far.
+   - "clarity": integer 0-100 based strictly on how accurately and clearly the user explained that sub-concept so far under the active mode's rubric.
    - "status": "confused" (0-44), "shaky" (45-74), or "solid" (75-100).
    - "note": 1 simple, plain-English sentence explaining what is still missing or why it is solid.
    - "flaggedBy": array of 1-3 persona IDs ("kid", "engineer", "hunter") who asked to improve or verified this sub-concept.
@@ -83,7 +90,7 @@ CRITICAL: Respond ONLY with valid JSON matching this exact shape (no markdown fe
     } else if (item.role === "persona" && item.personaId) {
       messages.push({
         role: "assistant",
-        content: `[${PERSONAS[item.personaId].name}]: ${item.content}`,
+        content: `[${modePersonas[item.personaId].name}]: ${item.content}`,
       });
     }
   }

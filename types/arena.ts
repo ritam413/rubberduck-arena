@@ -5,6 +5,18 @@ export type PersonaId = (typeof PERSONA_IDS)[number];
 
 export const PersonaIdSchema = z.enum(PERSONA_IDS);
 
+export const ARENA_MODE_IDS = [
+  "engineer",
+  "school_10",
+  "higher_sec",
+  "honours",
+  "medical",
+  "teacher",
+] as const;
+export type ArenaModeId = (typeof ARENA_MODE_IDS)[number];
+
+export const ArenaModeIdSchema = z.enum(ARENA_MODE_IDS);
+
 export const PROVIDER_MODES = ["demo", "openrouter", "ollama"] as const;
 export type ProviderMode = (typeof PROVIDER_MODES)[number];
 
@@ -62,6 +74,7 @@ export type ChatMessage = z.infer<typeof ChatMessageSchema>;
 export const ArenaTurnRequestSchema = z.object({
   topic: z.string().trim().min(2).max(200),
   userMessage: z.string().trim().min(1).max(8000),
+  arenaMode: ArenaModeIdSchema.optional().default("engineer"),
   activePersonas: z.array(PersonaIdSchema).min(1).max(3),
   history: z
     .array(
@@ -81,6 +94,7 @@ export type ArenaTurnRequest = z.infer<typeof ArenaTurnRequestSchema>;
 export interface ArenaSession {
   id: string;
   topic: string;
+  arenaMode?: ArenaModeId;
   activePersonas: PersonaId[];
   messages: ChatMessage[];
   heatmap: HeatmapConcept[];

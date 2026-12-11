@@ -15,6 +15,7 @@ import {
 } from "@/lib/storage/session-store";
 import {
   PERSONA_IDS,
+  type ArenaModeId,
   type ArenaSession,
   type ArenaTurnResponse,
   type ChatMessage,
@@ -25,6 +26,7 @@ import {
 
 export default function HomePage() {
   const [sessionId, setSessionId] = useState<string>("");
+  const [arenaMode, setArenaMode] = useState<ArenaModeId>("engineer");
   const [topic, setTopic] = useState("");
   const [draftInput, setDraftInput] = useState("");
   const [activePersonas, setActivePersonas] = useState<PersonaId[]>([
@@ -48,6 +50,7 @@ export default function HomePage() {
     if (saved.length > 0) {
       const latest = saved[0];
       setSessionId(latest.id);
+      setArenaMode(latest.arenaMode ?? "engineer");
       setTopic(latest.topic);
       setActivePersonas(latest.activePersonas);
       setMessages(latest.messages);
@@ -78,6 +81,7 @@ export default function HomePage() {
     const session: ArenaSession = {
       id: sessionId,
       topic: topic.trim(),
+      arenaMode,
       activePersonas,
       messages: nextMessages,
       heatmap: nextHeatmap,
@@ -113,6 +117,7 @@ export default function HomePage() {
         body: JSON.stringify({
           topic: trimmedTopic,
           userMessage: trimmedMessage,
+          arenaMode,
           activePersonas,
           history: messages.map((m) => ({
             role: m.role,
@@ -184,6 +189,7 @@ export default function HomePage() {
     const markdown = exportSessionToMarkdown({
       id: sessionId,
       topic: topic.trim() || "Untitled Topic",
+      arenaMode,
       activePersonas,
       messages,
       heatmap,
@@ -245,6 +251,7 @@ export default function HomePage() {
         <div className="relative flex min-h-0 min-w-0 flex-1 flex-col pt-12">
           <div className="absolute top-2.5 right-3 z-30 flex items-center gap-1.5 sm:right-4 sm:gap-2">
             <PersonaToggles
+              arenaMode={arenaMode}
               activePersonas={activePersonas}
               onToggle={handleTogglePersona}
               disabled={isLoading}
@@ -289,6 +296,7 @@ export default function HomePage() {
 
           <div className="mx-auto min-h-0 w-full max-w-3xl flex-1">
             <ChatArena
+              arenaMode={arenaMode}
               topic={topic}
               draftInput={draftInput}
               messages={messages}
@@ -310,11 +318,13 @@ export default function HomePage() {
                 >
                   <HeatmapPanel
                     open={heatmapOpen}
+                    arenaMode={arenaMode}
                     heatmap={heatmap}
                     onClose={() => setHeatmapOpen(false)}
                   />
                 </div>
               }
+              onArenaModeChange={setArenaMode}
               onTopicChange={setTopic}
               onDraftChange={setDraftInput}
               onSubmit={handleSubmit}
@@ -330,6 +340,7 @@ export default function HomePage() {
         >
           <HeatmapPanel
             open={heatmapOpen}
+            arenaMode={arenaMode}
             heatmap={heatmap}
             onClose={() => setHeatmapOpen(false)}
           />

@@ -1,4 +1,4 @@
-import { PERSONAS } from "@/lib/arena/personas";
+import { getArenaMode, getModePersonas } from "@/lib/arena/personas";
 import type { ArenaSession } from "@/types/arena";
 
 const STORAGE_KEY = "rubberduck_arena_sessions_v1";
@@ -27,9 +27,12 @@ export function saveSession(session: ArenaSession): void {
 }
 
 export function exportSessionToMarkdown(session: ArenaSession): string {
+  const modeConfig = getArenaMode(session.arenaMode);
+  const modePersonas = getModePersonas(session.arenaMode);
   const lines: string[] = [
     `# RubberDuck Arena — ${session.topic}`,
     "",
+    `**Mode:** ${modeConfig.label}  `,
     `**Mastery Score:** ${session.masteryScore}%  `,
     `**Updated:** ${new Date(session.updatedAt).toLocaleString()}`,
     "",
@@ -50,7 +53,7 @@ export function exportSessionToMarkdown(session: ArenaSession): string {
     if (msg.role === "user") {
       lines.push(`### You`, "", msg.content, "");
     } else if (msg.role === "persona" && msg.personaId) {
-      lines.push(`### ${PERSONAS[msg.personaId].name}`, "", msg.content, "");
+      lines.push(`### ${modePersonas[msg.personaId].name}`, "", msg.content, "");
     }
   }
 

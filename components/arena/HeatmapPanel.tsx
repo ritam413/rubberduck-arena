@@ -17,11 +17,12 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { PERSONAS } from "@/lib/arena/personas";
-import type { HeatmapConcept, HeatmapStatus } from "@/types/arena";
+import { getModePersonas } from "@/lib/arena/personas";
+import type { ArenaModeId, HeatmapConcept, HeatmapStatus } from "@/types/arena";
 
 interface HeatmapPanelProps {
   open: boolean;
+  arenaMode?: ArenaModeId;
   heatmap: HeatmapConcept[];
   onClose?: () => void;
 }
@@ -47,7 +48,8 @@ const STATUS_STYLE: Record<
   },
 };
 
-export function HeatmapPanel({ open, heatmap, onClose }: HeatmapPanelProps) {
+export function HeatmapPanel({ open, arenaMode, heatmap, onClose }: HeatmapPanelProps) {
+  const modePersonas = getModePersonas(arenaMode);
   const panelRef = useRef<HTMLElement>(null);
   const hasInitialized = useRef(false);
 
@@ -200,7 +202,7 @@ export function HeatmapPanel({ open, heatmap, onClose }: HeatmapPanelProps) {
                       </span>
                       <div className="flex items-center gap-1">
                         {item.flaggedBy.map((pid) => {
-                          const p = PERSONAS[pid];
+                          const p = modePersonas[pid];
                           if (!p) return null;
                           return (
                             <Tooltip key={pid}>
