@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "node:crypto";
+import { humanizePersonaReply } from "@/lib/arena/humanizer";
 import { buildArenaMessages } from "@/lib/arena/prompt-builder";
 import { parseSkipDirectives } from "@/lib/arena/skip-parser";
 import { callArenaLlm, LlmProviderError } from "@/lib/llm/provider-client";
@@ -47,12 +48,20 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     );
   }
 
-  const { topic, userMessage, activePersonas, history, currentHeatmap, provider } =
-    parsed.data;
+  const {
+    topic,
+    userMessage,
+    arenaMode,
+    activePersonas,
+    history,
+    currentHeatmap,
+    provider,
+  } = parsed.data;
 
   const { targetPersonas, skippedPersonas } = parseSkipDirectives(
     userMessage,
-    activePersonas
+    activePersonas,
+    arenaMode
   );
 
   if (targetPersonas.length === 0) {
@@ -91,6 +100,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const llmMessages = buildArenaMessages({
       topic,
       userMessage,
+      arenaMode,
       targetPersonas,
       skippedPersonas,
       history,
@@ -98,9 +108,14 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     });
 
     const result = await callArenaLlm(provider, llmMessages);
+    const humanizedReplies = result.replies.map((reply) => ({
+      ...reply,
+      message: humanizePersonaReply(reply.message),
+    }));
 
     const res = NextResponse.json({
       ...result,
+      replies: humanizedReplies,
       skippedPersonas,
       demoRemaining,
     });

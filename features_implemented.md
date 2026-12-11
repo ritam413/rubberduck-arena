@@ -1,9 +1,9 @@
 # Features Implemented
 
-## Multi-Persona Debate Arena
+## Multi-Persona Debate Arena (6 Audience Modes × 3 Sub-Personas + Humanizer)
 - **Status:** Implemented
-- **Description:** Users pick a topic and explain it to up to 3 active personas (`kid`, `engineer`, `hunter`), optionally using `skip <persona>` directives. Returns persona replies, concept clarity heatmap, mastery score, and next hint.
-- **Relevant Files:** `app/api/arena/route.ts`, `components/arena/ChatArena.tsx`, `lib/arena/personas.ts`, `lib/arena/prompt-builder.ts`, `lib/arena/skip-parser.ts`
+- **Description:** Users pick one of 6 Arena Modes (`engineer`, `school_10`, `higher_sec`, `honours`, `medical`, `teacher`) and a topic, then explain it to 3 mode-tailored sub-personas (mapped to stable slot IDs `kid`, `engineer`, `hunter`), optionally using mode-aware `skip <persona>` directives. Every persona reply is governed by `/humanizer` rules in both the system prompt and a deterministic post-processor (`humanizePersonaReply`), alongside a mode-calibrated concept clarity heatmap, mastery score, and next hint.
+- **Relevant Files:** `app/api/arena/route.ts`, `components/arena/ChatArena.tsx`, `components/arena/PersonaToggles.tsx`, `components/arena/HeatmapPanel.tsx`, `lib/arena/personas.ts`, `lib/arena/humanizer.ts`, `lib/arena/prompt-builder.ts`, `lib/arena/skip-parser.ts`, `types/arena.ts`
 
 ## Provider Modes & Demo Quota
 - **Status:** Implemented
@@ -21,3 +21,13 @@
 - **Relevant Files:** `hooks/useVoiceInput.ts`, `components/arena/ChatArena.tsx`
 - **Verification:** `npm test` (4 files, 16 tests), `npx eslint` on touched files, and `npx tsc --noEmit` pass.
 - **Known Limitations:** Relies on browser `SpeechRecognition` support (Chrome, Edge, Safari); unsupported browsers display a friendly error message.
+
+## Clerk Authentication & Cloud Sync
+- **Status:** Planned
+- **Description:** Guest-friendly Clerk modal Sign-In/Sign-Up + `UserButton` in `Navbar.tsx`, auto-importing `localStorage` guest sessions to Supabase Postgres on sign-in, and increasing Demo quota from 5 (guest) to 10 (signed-in).
+- **Planned Files:** `proxy.ts`, `app/layout.tsx`, `components/arena/Navbar.tsx`, `app/api/sessions/**`, `app/api/preferences/route.ts`
+
+## ChatGPT-Style Session History & Postgres Storage
+- **Status:** Planned
+- **Description:** Supabase Postgres persistence via Drizzle ORM (`arena_sessions`, `user_preferences`, `demo_quotas` keyed by Clerk `userId`), plus a Session History Drawer/Modal to browse, resume, and delete saved Arena debates. BYOK `openRouterApiKey` remains strictly in browser `localStorage`.
+- **Planned Files:** `lib/db/index.ts`, `lib/db/schema.ts`, `drizzle.config.ts`, `components/arena/SessionHistoryModal.tsx`, `docs/plans/clerk-postgres-plan.md`

@@ -2,16 +2,17 @@
 
 import Image from "next/image";
 import { Info } from "lucide-react";
-import { PERSONAS } from "@/lib/arena/personas";
+import { getModePersonas } from "@/lib/arena/personas";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { PERSONA_IDS, type PersonaId } from "@/types/arena";
+import { PERSONA_IDS, type ArenaModeId, type PersonaId } from "@/types/arena";
 
 interface PersonaTogglesProps {
+  arenaMode?: ArenaModeId;
   activePersonas: PersonaId[];
   onToggle: (id: PersonaId) => void;
   disabled?: boolean;
@@ -25,15 +26,18 @@ const DOT_RING: Record<PersonaId, string> = {
 };
 
 export function PersonaToggles({
+  arenaMode,
   activePersonas,
   onToggle,
   disabled,
   showFreeTierTip,
 }: PersonaTogglesProps) {
+  const modePersonas = getModePersonas(arenaMode);
+
   return (
     <div className="flex items-center gap-1.5 rounded-full border border-surface-border bg-elevated/90 px-2 py-1 shadow-sm backdrop-blur-sm">
       {PERSONA_IDS.map((id) => {
-        const persona = PERSONAS[id];
+        const persona = modePersonas[id];
         const isActive = activePersonas.includes(id);
         const isLastOne = isActive && activePersonas.length === 1;
 
@@ -95,15 +99,15 @@ export function PersonaToggles({
               <strong>Free-tier tip:</strong> Reply to all active personas in one
               message before hitting Send to save calls. Type{" "}
               <code className="font-mono font-semibold text-brand">
-                skip kid
+                skip {modePersonas.kid.skipAliases[0]}
               </code>
               ,{" "}
               <code className="font-mono font-semibold text-brand">
-                skip engineer
+                skip {modePersonas.engineer.skipAliases[0]}
               </code>
               , or{" "}
               <code className="font-mono font-semibold text-brand">
-                skip hunter
+                skip {modePersonas.hunter.skipAliases[0]}
               </code>{" "}
               to bypass one.
             </p>
